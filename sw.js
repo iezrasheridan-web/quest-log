@@ -1,6 +1,6 @@
 // Offline support: the app's own files come from the cache at once and are refreshed in the background,
 // so a new version shows up on the next start. Google sign-in and Sheets calls always go to the network.
-const CACHE = 'quest-log-20261210145343';
+const CACHE = 'quest-log-20261210145439';
 const FILES = [
   "./",
   "index.html",
@@ -48,14 +48,15 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || (!mine && !fonts)) return;
   // The settings file (Google client ID) comes from the network when online, so a change takes effect at once.
   if (mine && url.pathname.endsWith('/web-config.json')) {
-    e.respondWith(caches.open(CACHE).then(cache => fetch(e.request)
+    e.respondWith(caches.open(CACHE).then(cache => fetch(e.request, { cache: 'no-cache' })
       .then(res => { if (res.ok) cache.put(e.request, res.clone()); return res; })
       .catch(() => cache.match(e.request))));
     return;
   }
   e.respondWith(caches.open(CACHE).then(async cache => {
     const hit = await cache.match(e.request, { ignoreSearch: mine });
-    const fresh = fetch(e.request).then(res => { if (res.ok) cache.put(e.request, res.clone()); return res; });
+    // no-cache: check with GitHub for a newer copy instead of trusting the browser's 10-minute cache.
+    const fresh = fetch(e.request, mine ? { cache: 'no-cache' } : {}).then(res => { if (res.ok) cache.put(e.request, res.clone()); return res; });
     if (hit) { e.waitUntil(fresh.catch(() => {})); return hit; }
     return fresh;
   }));
