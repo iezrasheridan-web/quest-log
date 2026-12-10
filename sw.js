@@ -1,6 +1,6 @@
 // Offline support: the app's own files come from the cache at once and are refreshed in the background,
 // so a new version shows up on the next start. Google sign-in and Sheets calls always go to the network.
-const CACHE = 'quest-log-20261210145439';
+const CACHE = 'quest-log-20261210145519';
 const FILES = [
   "./",
   "index.html",
@@ -37,7 +37,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
