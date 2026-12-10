@@ -1,10 +1,11 @@
 // Offline support: the app's own files come from the cache at once and are refreshed in the background,
 // so a new version shows up on the next start. Google sign-in and Sheets calls always go to the network.
-const CACHE = 'quest-log-20261210144548';
+const CACHE = 'quest-log-20261210145218';
 const FILES = [
   "./",
   "index.html",
   "manifest.webmanifest",
+  "privacy.html",
   "icons/icon-180.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
